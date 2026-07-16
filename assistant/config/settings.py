@@ -1,17 +1,21 @@
 from functools import lru_cache
-
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-
     """
-    Global application configuration.
+    Global Ember configuration.
 
-    Values are loaded from .env
+    Loaded from .env
     """
 
-    assistant_name: str = "EdgeAssistant"
+    # Identity
+
+    assistant_name: str = "Ember"
+
+
+    # Runtime
 
     debug: bool = False
 
@@ -38,9 +42,37 @@ class Settings(BaseSettings):
 
 
 
+    @field_validator(
+        "log_level"
+    )
+    @classmethod
+    def validate_log_level(cls, value):
+
+        allowed = [
+            "DEBUG",
+            "INFO",
+            "WARNING",
+            "ERROR"
+        ]
+
+        value = value.upper()
+
+        if value not in allowed:
+
+            raise ValueError(
+                f"Invalid log level '{value}'. "
+                f"Choose from {allowed}"
+            )
+
+        return value
+
+
+
     class Config:
 
         env_file = ".env"
+
+        extra = "ignore"
 
 
 

@@ -3,8 +3,10 @@ import logging
 from assistant.core.event_bus import EventBus
 from assistant.core.plugin_manager import PluginManager
 from assistant.core.lifecycle import Lifecycle
+from assistant.core.health import run_health_check
 
 from assistant.config.settings import get_settings
+from assistant.config.display import display_settings
 from assistant.config.logging import setup_logging
 
 
@@ -40,6 +42,11 @@ class Assistant:
 
         self.lifecycle.start()
 
+        display_settings(
+            self.settings
+        )
+
+        run_health_check()
 
         self.logger.info(
             "Starting %s",
