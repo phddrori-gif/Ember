@@ -1,0 +1,28 @@
+[project]
+name = "ember"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Ori", email = "ori.milnes@outlook.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic-settings>=2.14.2",
+    "rich>=15.0.0",
+    "structlog>=26.1.0",
+]
+
+[project.scripts]
+ember = "ember:main"
+
+[build-system]
+requires = ["uv_build>=0.11.29,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.3.0",
+    "pytest>=9.1.1",
+    "ruff>=0.15.22",
+]
