@@ -96,8 +96,7 @@ class PluginLoader:
                 )
 
 
-                logger.error(
-                    "Failed loading %s: %s",
-                    folder.name,
-                    error
+                logger.exception(
+                    "Failed loading %s",
+                    folder.name
                 )

@@ -1,6 +1,10 @@
 from datetime import datetime
 
-from ember.plugins import Plugin
+from ember.plugins import (
+    Plugin,
+    PluginMetadata,
+)
+
 from ember.commands import Command
 
 
@@ -28,13 +32,23 @@ class TimeCommand(Command):
 class PluginClass(Plugin):
 
 
-    name = "clock"
+    metadata = PluginMetadata(
 
-    version = "1.0.0"
+        id="clock",
 
-    description = (
-        "Clock utilities"
+        name="Clock",
+
+        version="1.0.0",
+
+        description=(
+            "Provides clock commands"
+        ),
+
+        capabilities=(
+            "time",
+        )
     )
+
 
 
     def initialize(self):
@@ -51,12 +65,6 @@ class PluginClass(Plugin):
 
     def commands(self):
 
-        return [
-            TimeCommand()
-        ]
-
-
-
-    def execute(self, **kwargs):
-
-        pass
+        return (
+            TimeCommand(),
+        )

@@ -1,18 +1,15 @@
-from abc import ABC, abstractmethod
-from typing import Any
+from ember.plugins.metadata import PluginMetadata
 
 
-class Plugin(ABC):
+class Plugin:
     """
-    Base class for all Ember plugins.
+    Base Ember plugin.
+
+    Plugins are capability providers.
+    All methods are optional.
     """
 
-
-    name = "unknown"
-
-    version = "0.1.0"
-
-    description = ""
+    metadata: PluginMetadata
 
 
     def __init__(
@@ -26,37 +23,58 @@ class Plugin(ABC):
 
     def initialize(self):
         """
-        Called when plugin starts.
+        Called after registration.
         """
 
         pass
 
-
-
-    @abstractmethod
-    def execute(
-        self,
-        **kwargs
-    ) -> Any:
-        """
-        Main plugin functionality.
-        """
-
-        raise NotImplementedError
-
-
-    def commands(self):
-        """
-        Returns commands provided by plugin.
-        """
-
-        return[]
 
 
     def shutdown(self):
         """
-        Cleanup.
+        Cleanup before shutdown.
         """
 
         pass
 
+
+
+    def commands(self):
+        """
+        Commands provided by plugin.
+        """
+
+        return ()
+
+
+
+    def event_handlers(self):
+        """
+        Event subscriptions.
+
+        Example:
+
+        {
+            EventType: handler
+        }
+        """
+
+        return {}
+
+
+
+    def provided_services(self):
+        """
+        Services exposed by plugin.
+        """
+
+        return {}
+
+
+
+    def capabilities(self):
+        """
+        Capabilities exposed.
+        """
+
+        return ()

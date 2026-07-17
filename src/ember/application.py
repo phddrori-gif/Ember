@@ -23,6 +23,11 @@ from ember.commands import (
     CommandManager
 )
 
+from ember.memory import (
+    Database,
+    MemoryService,
+)
+
 class EmberApplication:
     """
     Main Ember application controller.
@@ -78,6 +83,15 @@ class EmberApplication:
             logger
         )
 
+
+        database = Database()
+
+
+        memory = MemoryService(
+            database
+        )
+
+
         self.services.register(
             "settings",
             settings
@@ -103,6 +117,18 @@ class EmberApplication:
             "command_manager",
             Command_manager
         )
+
+
+        self.services.register(
+            "database",
+            database
+        )
+
+        self.services.register(
+            "memory",
+            memory
+        )
+
 
     def start(self):
 
