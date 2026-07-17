@@ -1,6 +1,27 @@
 from datetime import datetime
 
 from ember.plugins import Plugin
+from ember.commands import Command
+
+
+
+class TimeCommand(Command):
+
+    name = "time"
+
+    description = (
+        "Returns current time"
+    )
+
+
+    def execute(
+        self,
+        arguments
+    ):
+
+        return datetime.now().strftime(
+            "%H:%M:%S"
+        )
 
 
 
@@ -12,9 +33,8 @@ class PluginClass(Plugin):
     version = "1.0.0"
 
     description = (
-        "Provides current time"
+        "Clock utilities"
     )
-
 
 
     def initialize(self):
@@ -24,20 +44,19 @@ class PluginClass(Plugin):
         )
 
         logger.info(
-            "Clock plugin initialized"
+            "Clock initialized"
         )
 
 
 
-    def execute(
-        self,
-        **kwargs
-    ):
+    def commands(self):
 
-        return datetime.now()
-
+        return [
+            TimeCommand()
+        ]
 
 
-    def shutdown(self):
+
+    def execute(self, **kwargs):
 
         pass

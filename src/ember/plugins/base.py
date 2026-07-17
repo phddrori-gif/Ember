@@ -45,6 +45,13 @@ class Plugin(ABC):
         raise NotImplementedError
 
 
+    def commands(self):
+        """
+        Returns commands provided by plugin.
+        """
+
+        return[]
+
 
     def shutdown(self):
         """
@@ -52,3 +59,4 @@ class Plugin(ABC):
         """
 
         pass
+

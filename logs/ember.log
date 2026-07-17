@@ -14,3 +14,10 @@
 2026-07-16 19:15:15,485 | INFO     | ember.application | Clock plugin initialized
 2026-07-16 19:15:15,485 | INFO     | ember.application | Loaded plugin: clock
 2026-07-16 19:15:15,485 | INFO     | ember.application | Plugins: ['clock']
+2026-07-16 19:55:08,019 | INFO     | ember.application | Starting Ember
+2026-07-16 19:55:08,019 | INFO     | ember.application | Registered services: ['settings', 'logger', 'event_bus', 'plugin_manager', 'command_manager']
+2026-07-16 19:55:08,019 | INFO     | ember.application | Ember online
+2026-07-16 19:55:08,020 | INFO     | ember.application | Clock initialized
+2026-07-16 19:55:08,020 | INFO     | ember.application | Loaded plugin: clock
+2026-07-16 19:55:08,020 | INFO     | ember.application | Plugins: ['clock']
+2026-07-16 19:55:08,020 | INFO     | ember.application | Commands: ['time']

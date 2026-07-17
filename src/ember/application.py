@@ -19,6 +19,10 @@ from ember.plugins import (
     PluginManager
 )
 
+from ember.commands import (
+    CommandManager
+)
+
 class EmberApplication:
     """
     Main Ember application controller.
@@ -65,10 +69,13 @@ class EmberApplication:
             EventBus
         )
 
-        plugin_manager = (
-            PluginManager(
-                self.services
+        plugin_manager = PluginManager(
+            self.services
         )
+
+
+        Command_manager = CommandManager(
+            logger
         )
 
         self.services.register(
@@ -90,6 +97,11 @@ class EmberApplication:
         self.services.register(
             "plugin_manager",
             plugin_manager
+        )
+
+        self.services.register(
+            "command_manager",
+            Command_manager
         )
 
     def start(self):
@@ -117,6 +129,7 @@ class EmberApplication:
             "Ember online"
         )
 
+
         plugin_manager = self.services.get(
             "plugin_manager"
         )
@@ -127,3 +140,35 @@ class EmberApplication:
             "Plugins: %s",
             plugin_manager.available()
         )
+
+
+        command_manager = self.services.get(
+            "command_manager"
+        )
+
+        for plugin in plugin_manager.registry.all():
+
+            command_manager.register_plugin(
+                plugin
+            )
+
+        self.logger.info(
+            "Commands: %s",
+            command_manager.registry.list()
+        )
+
+        while True:
+
+            command = input(
+                "ember> "
+            )
+
+            if command == "exit":
+
+                break
+
+            result = command_manager.execute(
+                command
+            )
+
+            print(result)
