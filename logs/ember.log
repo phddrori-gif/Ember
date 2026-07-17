@@ -1,0 +1,4 @@
+2026-07-16 18:49:02,716 | INFO     | ember.application | Starting Ember
+2026-07-16 18:49:02,716 | INFO     | ember.application | Configuration loaded
+2026-07-16 18:49:02,716 | INFO     | ember.application | LLM: ollama/qwen2.5:3b
+2026-07-16 18:49:02,716 | INFO     | ember.application | Ember online

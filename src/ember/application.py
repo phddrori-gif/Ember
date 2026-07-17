@@ -1,27 +1,48 @@
 from ember.config.settings import get_settings
+from ember.logging import (
+    setup_logging,
+    get_logger,
+)
 
 
 class EmberApplication:
     """
-    Main application controller.
+    Main Ember application controller.
     """
 
+
     def __init__(self):
+
+        setup_logging()
+
+        self.logger = get_logger(
+            "application"
+        )
 
         self.settings = get_settings()
 
 
+
     def start(self):
 
-        print(
-            f"{self.settings.ember_name} starting..."
+        self.logger.info(
+            "Starting %s",
+            self.settings.ember_name
         )
 
-        print(
-            f"Debug mode: {self.settings.debug}"
+
+        self.logger.info(
+            "Configuration loaded"
         )
 
-        print(
-            f"LLM: {self.settings.llm_provider}/"
-            f"{self.settings.llm_model}"
+
+        self.logger.info(
+            "LLM: %s/%s",
+            self.settings.llm_provider,
+            self.settings.llm_model
+        )
+
+
+        self.logger.info(
+            "Ember online"
         )
