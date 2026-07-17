@@ -172,11 +172,6 @@ class EmberApplication:
             "command_manager"
         )
 
-        for plugin in plugin_manager.registry.all():
-
-            command_manager.register_plugin(
-                plugin
-            )
 
         self.logger.info(
             "Commands: %s",
