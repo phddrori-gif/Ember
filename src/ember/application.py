@@ -11,6 +11,9 @@ from ember.logging import (
     get_logger,
 )
 
+from ember.events import (
+    EventBus
+)
 
 
 class EmberApplication:
@@ -55,6 +58,9 @@ class EmberApplication:
             )
         )
 
+        event_bus = (
+            EventBus
+        )
 
         self.services.register(
             "settings",
@@ -67,6 +73,10 @@ class EmberApplication:
             logger
         )
 
+        self.services.register(
+            "event_bus",
+            event_bus
+        )
 
     def start(self):
 
