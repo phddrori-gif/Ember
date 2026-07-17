@@ -15,6 +15,9 @@ from ember.events import (
     EventBus
 )
 
+from ember.plugins import (
+    PluginManager
+)
 
 class EmberApplication:
     """
@@ -62,6 +65,12 @@ class EmberApplication:
             EventBus
         )
 
+        plugin_manager = (
+            PluginManager(
+                self.services
+        )
+        )
+
         self.services.register(
             "settings",
             settings
@@ -76,6 +85,11 @@ class EmberApplication:
         self.services.register(
             "event_bus",
             event_bus
+        )
+
+        self.services.register(
+            "plugin_manager",
+            plugin_manager
         )
 
     def start(self):
@@ -101,4 +115,15 @@ class EmberApplication:
 
         self.logger.info(
             "Ember online"
+        )
+
+        plugin_manager = self.services.get(
+            "plugin_manager"
+        )
+
+        plugin_manager.load()
+
+        self.logger.info(
+            "Plugins: %s",
+            plugin_manager.available()
         )
