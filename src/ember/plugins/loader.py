@@ -2,23 +2,25 @@ import importlib
 from pathlib import Path
 
 
-
 class PluginLoader:
+    """
+    Discovers and creates plugin instances.
+
+    Plugin lifecycle ownership belongs
+    to PluginManager.
+    """
 
 
     def __init__(
         self,
-        registry,
         services
     ):
-
-        self.registry = registry
 
         self.services = services
 
 
 
-    def load_plugins(self):
+    def discover(self):
 
         directory = Path(
             "plugins"
@@ -27,12 +29,14 @@ class PluginLoader:
 
         if not directory.exists():
 
-            return
+            return []
 
+
+
+        plugins = []
 
 
         for folder in directory.iterdir():
-
 
             if not folder.is_dir():
 
@@ -44,59 +48,30 @@ class PluginLoader:
                 continue
 
 
-
-            module_name = (
-                f"plugins."
-                f"{folder.name}."
-                f"plugin"
+            plugins.append(
+                f"plugins.{folder.name}.plugin"
             )
 
 
-            try:
-
-                module = importlib.import_module(
-                    module_name
-                )
+        return plugins
 
 
-                plugin_class = (
-                    module.PluginClass
-                )
+
+    def load(
+        self,
+        module_name: str
+    ):
+
+        module = importlib.import_module(
+            module_name
+        )
 
 
-                plugin = plugin_class(
-                    self.services
-                )
+        plugin_class = (
+            module.PluginClass
+        )
 
 
-                plugin.initialize()
-
-
-                self.registry.register(
-                    plugin
-                )
-
-
-                logger = self.services.get(
-                    "logger"
-                )
-
-
-                logger.info(
-                    "Loaded plugin: %s",
-                    plugin.name
-                )
-
-
-            except Exception as error:
-
-
-                logger = self.services.get(
-                    "logger"
-                )
-
-
-                logger.exception(
-                    "Failed loading %s",
-                    folder.name
-                )
+        return plugin_class(
+            self.services
+        )

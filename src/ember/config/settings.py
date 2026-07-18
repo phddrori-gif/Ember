@@ -30,7 +30,7 @@ class Settings(BaseSettings):
 
     # AI
 
-    llm_provider: str = "ollama"
+    llm_provider: str = "mock"
 
     llm_model: str = "qwen2.5:3b"
 

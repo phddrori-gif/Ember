@@ -1,12 +1,13 @@
-import importlib
-
-from ember.plugins.discovery import PluginDiscovery
-
-
+from ember.plugins.loader import PluginLoader
+from ember.services.logging import LoggerService
+from ember.services.commands import CommandManager
+from ember.events import EventBus
+from ember.tools import ToolRegistry
 
 class PluginManager:
     """
-    Controls the entire plugin lifecycle.
+    Controls plugin discovery, loading,
+    lifecycle, and registration.
     """
 
 
@@ -19,72 +20,72 @@ class PluginManager:
 
         self.plugins = {}
 
-        self.discovery = PluginDiscovery()
+        self.loader = PluginLoader(
+            services
+        )
 
 
 
     def load(self):
+        """
+        Discover and load plugins.
+        """
 
-        modules = (
-            self.discovery.discover()
+        logger = self.services.require(
+            LoggerService
         )
 
 
-        for module_name in modules:
+        for module_name in self.loader.discover():
 
             try:
 
-                self.load_plugin(
+                plugin = self.loader.load(
                     module_name
                 )
 
 
-            except Exception as error:
+                plugin.initialize()
 
-                logger = self.services.get(
-                    "logger"
+
+                self.register(
+                    plugin
                 )
+
+
+
+                logger.info(
+                    "Loaded plugin: %s",
+                    plugin.metadata.id
+                )
+
+
+            except Exception:
 
                 logger.exception(
-                    "Plugin failed: %s",
+                    "Failed loading %s",
                     module_name
                 )
 
 
 
-    def load_plugin(
+    def register(
         self,
-        module_name
+        plugin
     ):
+        """
+        Register a loaded plugin
+        and its capabilities.
+        """
 
-        module = importlib.import_module(
-            module_name
+        plugin_id = (
+            plugin.metadata.id
         )
 
 
-        plugin_class = (
-            module.PluginClass
-        )
-
-
-        metadata = (
-            plugin_class.metadata
-        )
-
-
-        self.validate_dependencies(
-            metadata
-        )
-
-
-        plugin = plugin_class(
-            self.services
-        )
-
-
-        self.register_services(
-            plugin
-        )
+        self.plugins[
+            plugin_id
+        ] = plugin
 
 
         self.register_commands(
@@ -96,77 +97,53 @@ class PluginManager:
             plugin
         )
 
-
-        plugin.initialize()
-
-
-        self.plugins[
-            metadata.id
-        ] = plugin
-
-
-        logger = self.services.get(
-            "logger"
+        self.register_services(
+            plugin
         )
 
-        logger.info(
-            "Loaded plugin: %s",
-            metadata.id
+        self.register_tools(
+            plugin
         )
-
-
-
-    def validate_dependencies(
-        self,
-        metadata
-    ):
-
-        for dependency in metadata.dependencies:
-
-            if self.services.get(dependency) is None:
-
-                raise RuntimeError(
-                    f"Missing dependency: {dependency}"
-                )
-
-
 
     def register_services(
         self,
         plugin
     ):
+        """
+        Register services provided by plugin
+        """
 
-        for name, service in (
-            plugin.provided_services()
-            .items()
-        ):
+        provided = plugin.provided_services()
 
-            self.services.register(
-                name,
-                service
-            )
+        if not provided:
+            return
 
-
+        for service in provided.values():
+            self.services.add(service)
 
     def register_commands(
         self,
         plugin
     ):
+        """
+        Register plugin commands.
+        """
 
-        command_manager = (
-            self.services.get(
-                "command_manager"
-            )
+        if not plugin.commands():
+
+            return
+
+
+        command_manager = self.services.require(
+            CommandManager
         )
 
 
-        if command_manager:
+        for command in plugin.commands():
 
-            for command in plugin.commands():
-
-                command_manager.registry.register(
-                    command
-                )
+            command_manager.register(
+                command
+            )
 
 
 
@@ -174,38 +151,118 @@ class PluginManager:
         self,
         plugin
     ):
+        """
+        Register plugin event handlers.
+        """
 
-        event_bus = (
-            self.services.get(
-                "event_bus"
-            )
+        handlers = (
+            plugin.event_handlers()
         )
 
 
-        if event_bus:
+        if not handlers:
 
-            for event, handler in (
-                plugin.event_handlers()
-                .items()
-            ):
-
-                event_bus.subscribe(
-                    event,
-                    handler
-                )
+            return
 
 
-
-    def shutdown(self):
-
-        for plugin in self.plugins.values():
-
-            plugin.shutdown()
+        event_bus = self.services.require(
+            EventBus
+        )
 
 
+        for event_type, handler in (
+            handlers.items()
+        ):
 
-    def available(self):
+            event_bus.subscribe(
+                event_type,
+                handler
+            )
+
+
+
+    def get(
+        self,
+        plugin_id: str
+    ):
+        """
+        Retrieve a loaded plugin.
+        """
+
+        return self.plugins.get(
+            plugin_id
+        )
+
+
+
+    def all(self):
+        """
+        Return all loaded plugins.
+        """
+
+        return list(
+            self.plugins.values()
+        )
+
+
+
+    def names(self):
+        """
+        Return plugin identifiers.
+        """
 
         return list(
             self.plugins.keys()
         )
+
+
+
+    def shutdown(self):
+        """
+        Shutdown all plugins.
+        """
+
+        for plugin in self.plugins.values():
+
+            try:
+
+                plugin.shutdown()
+
+            except Exception:
+
+                logger = self.services.require(
+                    LoggerService
+                )
+
+                logger.exception(
+                    "Failed shutting down plugin: %s",
+                    plugin.metadata.id
+                )
+
+
+
+    def register_tools(self, plugin):
+        """
+        Register tools provided by a plugin.
+
+        Tools are stored globally so they can be accessed
+        by the AI runtime and other Ember subsystems.
+        """
+
+        registry = self.services.get(
+            ToolRegistry
+        )
+
+
+        for tool in getattr(plugin, "tools", lambda: ())():
+
+            registry.register(
+                tool
+            )
+
+        if registry is None:
+            registry = ToolRegistry()
+
+            self.services.add(
+                registry
+            )

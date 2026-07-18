@@ -1,8 +1,8 @@
+from ember.events.base import Event
 from ember.events.bus import EventBus
-from ember.events.event import Event
 
 
 __all__ = [
-    "EventBus",
     "Event",
+    "EventBus",
 ]

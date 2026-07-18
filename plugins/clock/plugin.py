@@ -7,20 +7,24 @@ from ember.plugins import (
 
 from ember.commands import Command
 
+from plugins.clock.tool import TimeTool
 
 
 class TimeCommand(Command):
+    """
+    Returns the current system time.
+    """
 
     name = "time"
 
     description = (
-        "Returns current time"
+        "Returns the current time"
     )
 
 
     def execute(
         self,
-        arguments
+        arguments=None
     ):
 
         return datetime.now().strftime(
@@ -31,7 +35,6 @@ class TimeCommand(Command):
 
 class PluginClass(Plugin):
 
-
     metadata = PluginMetadata(
 
         id="clock",
@@ -41,7 +44,7 @@ class PluginClass(Plugin):
         version="1.0.0",
 
         description=(
-            "Provides clock commands"
+            "Provides time-related functionality"
         ),
 
         capabilities=(
@@ -50,21 +53,22 @@ class PluginClass(Plugin):
     )
 
 
-
     def initialize(self):
 
-        logger = self.services.get(
-            "logger"
-        )
-
-        logger.info(
+        self.logger.info(
             "Clock initialized"
         )
-
 
 
     def commands(self):
 
         return (
             TimeCommand(),
+        )
+
+
+    def tools(self):
+
+        return (
+            TimeTool(),
         )

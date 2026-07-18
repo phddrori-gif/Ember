@@ -1,13 +1,54 @@
+"""
+ember.plugins.base
+==================
+
+Defines the base Plugin interface used by Ember.
+
+Plugins are Ember's primary extension mechanism. A plugin can provide:
+
+- Commands
+    User-facing actions triggered through the console.
+
+- Tools
+    Capabilities exposed to the AI runtime and other systems.
+
+- Services
+    Long-lived components that other parts of Ember can consume.
+
+- Event handlers
+    Reactions to events published through the EventBus.
+
+The plugin system intentionally separates capabilities from interfaces.
+
+Example:
+
+    Time capability
+          |
+          |
+    +-----+------+
+    |            |
+ Command      Tool
+(console)    (AI)
+
+Both interfaces can use the same underlying capability.
+"""
+
 from ember.plugins.metadata import PluginMetadata
+from ember.services.logging import LoggerService
 
 
 class Plugin:
     """
-    Base Ember plugin.
+    Base class for all Ember plugins.
 
-    Plugins are capability providers.
-    All methods are optional.
+    Plugins should inherit from this class and override
+    the methods corresponding to the capabilities they provide.
+
+    A plugin should avoid containing application logic directly.
+    Instead, it should expose tools, commands, services, or
+    event handlers that other Ember systems can use.
     """
+
 
     metadata: PluginMetadata
 
@@ -16,14 +57,47 @@ class Plugin:
         self,
         services
     ):
+        """
+        Initialize the plugin.
+
+        Parameters
+        ----------
+        services:
+            Ember's ServiceContainer.
+
+        Plugins receive the container so they can request
+        dependencies without creating global state.
+        """
 
         self.services = services
 
 
 
+    @property
+    def logger(self):
+        """
+        Return this plugin's logger instance.
+
+        Plugins should use this instead of creating their own
+        logging objects so all Ember logging follows the same
+        configuration.
+        """
+
+        return self.services.require(
+            LoggerService
+        )
+
+
+
     def initialize(self):
         """
-        Called after registration.
+        Startup lifecycle hook.
+
+        Called after the plugin is created and dependencies
+        have been provided.
+
+        Override this when the plugin needs to perform
+        initialization work.
         """
 
         pass
@@ -32,7 +106,15 @@ class Plugin:
 
     def shutdown(self):
         """
-        Cleanup before shutdown.
+        Shutdown lifecycle hook.
+
+        Called before Ember exits.
+
+        Plugins should release resources here:
+
+        - Close files
+        - Disconnect hardware
+        - Stop background tasks
         """
 
         pass
@@ -41,7 +123,47 @@ class Plugin:
 
     def commands(self):
         """
-        Commands provided by plugin.
+        Return commands provided by this plugin.
+
+        Commands are user-facing interfaces.
+
+        Example:
+
+            "time"
+
+        Commands should normally be thin wrappers around
+        Tools rather than implementing capability logic.
+
+        Returns
+        -------
+        tuple
+            Collection of Command objects.
+        """
+
+        return ()
+
+
+
+    def tools(self):
+        """
+        Return tools provided by this plugin.
+
+        Tools represent actual Ember capabilities.
+
+        The AI runtime will eventually use these tools
+        when deciding how to respond to requests.
+
+        Examples:
+
+            CameraTool
+            MemoryTool
+            TimeTool
+            GPIOControlTool
+
+        Returns
+        -------
+        tuple
+            Collection of Tool objects.
         """
 
         return ()
@@ -50,13 +172,18 @@ class Plugin:
 
     def event_handlers(self):
         """
-        Event subscriptions.
+        Return event subscriptions provided by this plugin.
 
         Example:
 
-        {
-            EventType: handler
-        }
+            {
+                "camera.frame": handler_function
+            }
+
+        Returns
+        -------
+        dict
+            Mapping of event names to handlers.
         """
 
         return {}
@@ -65,7 +192,21 @@ class Plugin:
 
     def provided_services(self):
         """
-        Services exposed by plugin.
+        Return services created by this plugin.
+
+        Plugins may expose reusable services to the
+        rest of Ember.
+
+        Example:
+
+            {
+                CameraService: CameraService(...)
+            }
+
+        Returns
+        -------
+        dict
+            Mapping of service types to instances.
         """
 
         return {}
@@ -74,7 +215,20 @@ class Plugin:
 
     def capabilities(self):
         """
-        Capabilities exposed.
+        Return a list of human-readable capabilities.
+
+        Used for discovery, diagnostics, and eventually
+        allowing the AI runtime to understand what Ember
+        can do.
+
+        Example:
+
+            (
+                "vision",
+                "camera",
+                "storage"
+            )
+
         """
 
         return ()

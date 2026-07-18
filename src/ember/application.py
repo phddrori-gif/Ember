@@ -1,195 +1,147 @@
-from ember.core.container import (
-    ServiceContainer
-)
+from ember.services import ServiceContainer
+from ember.services.logging import LoggerService
+from ember.services.commands import CommandManager
+from ember.events import EventBus
+from ember.hardware.manager import HardwareManager
+from ember.plugins import PluginManager
+from ember.runtime.console import ConsoleRuntime
+from ember.ai.runtime import AIRuntime
+from ember.ai.factory import AIProviderFactory
+from ember.config.settings import get_settings
+from ember.services.ai import AIService
+from ember.tools import ToolRegistry
 
-from ember.config.settings import (
-    get_settings
-)
-
-from ember.logging import (
-    setup_logging,
-    get_logger,
-)
-
-from ember.events import (
-    EventBus
-)
-
-from ember.plugins import (
-    PluginManager
-)
-
-from ember.commands import (
-    CommandManager
-)
-
-from ember.memory import (
-    Database,
-    MemoryService,
-)
 
 class EmberApplication:
     """
-    Main Ember application controller.
+    Main Ember application coordinator.
     """
-
 
 
     def __init__(self):
 
-        setup_logging()
-
-
-        self.services = (
-            ServiceContainer()
-        )
-
+        self.services = ServiceContainer()
 
         self.register_core_services()
 
-
-
-        self.logger = (
-            self.services.get(
-                "logger"
-            )
-        )
-
-
-
-    def register_core_services(self):
-
-        settings = (
-            get_settings()
-        )
-
-
-        logger = (
-            get_logger(
-                "application"
-            )
-        )
-
-        event_bus = (
-            EventBus
-        )
-
-        plugin_manager = PluginManager(
+        self.plugin_manager = PluginManager(
             self.services
         )
 
-
-        Command_manager = CommandManager(
-            logger
+        self.services.add(
+            self.plugin_manager
         )
 
 
-        database = Database()
+    def register_core_services(self):
+        """
+        Register Ember core services.
+        """
 
+        logger_service = LoggerService()
 
-        memory = MemoryService(
-            database
+        self.services.add(
+            logger_service
         )
 
 
-        self.services.register(
-            "settings",
-            settings
+        command_manager = CommandManager()
+
+        self.services.add(
+            command_manager
         )
 
 
-        self.services.register(
-            "logger",
-            logger
-        )
+        event_bus = EventBus()
 
-        self.services.register(
-            "event_bus",
+        self.services.add(
             event_bus
         )
 
-        self.services.register(
-            "plugin_manager",
-            plugin_manager
-        )
 
-        self.services.register(
-            "command_manager",
-            Command_manager
+        hardware_manager = HardwareManager()
+
+        self.services.add(
+            hardware_manager
         )
 
 
-        self.services.register(
-            "database",
-            database
+        settings = get_settings()
+
+        provider = AIProviderFactory.create(
+            settings
         )
 
-        self.services.register(
-            "memory",
-            memory
+        ai_runtime = AIRuntime(
+            provider
         )
 
+        ai_service = AIService(
+            ai_runtime
+        )
+
+        self.services.add(
+            ai_service
+        )
+
+
+        self.services.add(
+            ToolRegistry()
+        )
 
     def start(self):
 
-        settings = (
-            self.services.get(
-                "settings"
-            )
+        logger = self.services.require(
+            LoggerService
+        )
+
+        logger.info(
+            "Starting Ember"
         )
 
 
-        self.logger.info(
-            "Starting %s",
-            settings.ember_name
+        hardware = self.services.require(
+            HardwareManager
         )
 
+        hardware.initialize()
 
-        self.logger.info(
-            "Registered services: %s",
-            self.services.list_services()
-        )
+        self.plugin_manager.load()
 
 
-        self.logger.info(
+        logger.info(
             "Ember online"
         )
 
 
-        plugin_manager = self.services.get(
-            "plugin_manager"
-        )
-
-        plugin_manager.load()
-
-        self.logger.info(
-            "Plugins: %s",
-            plugin_manager.available()
+        console = ConsoleRuntime(
+            self.services.require(
+                CommandManager
+            ),
+            logger
         )
 
 
-        command_manager = self.services.get(
-            "command_manager"
+        console.start()
+
+
+
+    def shutdown(self):
+
+        logger = self.services.require(
+            LoggerService
+        )
+
+        logger.info(
+            "Shutting down Ember"
         )
 
 
-        self.logger.info(
-            "Commands: %s",
-            command_manager.registry.list()
+        self.plugin_manager.shutdown()
+
+
+        hardware = self.services.require(
+            HardwareManager
         )
 
-        while True:
-
-            command = input(
-                "ember> "
-            )
-
-            if command == "exit":
-
-                break
-
-            result = command_manager.execute(
-                command
-            )
-
-            print(result)
+        hardware.shutdown()

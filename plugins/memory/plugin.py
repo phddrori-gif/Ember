@@ -3,68 +3,6 @@ from ember.plugins import (
     PluginMetadata,
 )
 
-from ember.commands import Command
-
-
-class RememberCommand(Command):
-
-    name = "remember"
-
-    description = "Store a memory"
-
-
-    def __init__(
-        self,
-        memory
-    ):
-        self.memory = memory
-
-
-    def execute(
-        self,
-        arguments
-    ):
-
-        if not arguments:
-            return "Nothing to remember."
-
-        content = " ".join(arguments)
-
-        self.memory.remember(
-            content
-        )
-
-        return "Memory saved."
-
-
-
-class RecallCommand(Command):
-
-    name = "recall"
-
-    description = "Recall stored memories"
-
-
-    def __init__(
-        self,
-        memory
-    ):
-        self.memory = memory
-
-
-    def execute(
-        self,
-        arguments
-    ):
-
-        memories = self.memory.recall()
-
-        if not memories:
-            return "No memories found."
-
-        return memories
-
-
 
 class PluginClass(Plugin):
 
@@ -89,22 +27,64 @@ class PluginClass(Plugin):
 
     def initialize(self):
 
-        logger = self.services.get(
-            "logger"
-        )
-
-        logger.info(
+        self.logger.info(
             "Memory initialized"
         )
 
 
-    def commands(self):
+    def provided_services(self):
 
-        memory = self.services.get(
-            "memory"
-        )
+        return {
+            "memory": self.create_memory_service()
+        }
 
-        return (
-            RememberCommand(memory),
-            RecallCommand(memory),
+
+    def create_memory_service(self):
+        """
+        Temporary placeholder.
+
+        We will replace this with the
+        real MemoryService during the
+        memory migration phase.
+        """
+
+        return MemoryService()
+
+
+
+class MemoryService:
+    """
+    Temporary memory service.
+
+    This will eventually become:
+
+    - episodic memory
+    - semantic memory
+    - procedural memory
+    - vector memory
+    """
+
+    def __init__(self):
+
+        self.storage = {}
+
+
+
+    def remember(
+        self,
+        key: str,
+        value: str
+    ):
+
+        self.storage[key] = value
+
+
+
+    def recall(
+        self,
+        key: str
+    ):
+
+        return self.storage.get(
+            key
         )
